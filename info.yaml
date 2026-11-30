@@ -25,8 +25,8 @@ pinout:
   # Inputs
   ui[0]: "ENABLE"
   ui[1]: "DIRECTION"
-  ui[2]: ""
-  ui[3]: ""
+  ui[2]: "SEG_ACTIVE_LOW (0 = activo alto, 1 = activo bajo)"
+  ui[3]: "FAST (1 = cuenta en cada reloj, sin divisor)"
   ui[4]: ""
   ui[5]: ""
   ui[6]: ""
@@ -40,7 +40,7 @@ pinout:
   uo[4]: "SEG_E"
   uo[5]: "SEG_F"
   uo[6]: "SEG_G"
-  uo[7]: ""
+  uo[7]: "DP (punto decimal, apagado)"
 
   # Bidirectional pins
   uio[0]: "DAC_D0"
