@@ -1,6 +1,6 @@
 # Tiny Tapeout project information
 project:
-  title:        "4-bit Up/Down Counter with DAC Interface"      # Project title
+  title:        "4-bit Up/Down Counter with DAC Interfac"      # Project title
   author:       "INGENIERIA_ELECTRONICA_PELAYOMORENOADOLFO"      # Your name
   discord:      ""      # Your discord username, for communication and automatically assigning you a Tapeout role (optional)
   description:  "4-bit hexadecimal up/down counter with seven-segment display and external DAC interface."      # One line description of what your project does
