@@ -5,7 +5,7 @@ project:
   discord:      ""      # Your discord username, for communication and automatically assigning you a Tapeout role (optional)
   description:  "4-bit hexadecimal up/down counter with seven-segment display and external DAC interface."      # One line description of what your project does
   language:     "Verilog" # other examples include SystemVerilog, Amaranth, VHDL, etc
-  clock_hz:     50000000       # Clock frequency in Hz (or 0 if not applicable)
+  clock_hz:     1000      # Clock frequency in Hz (or 0 if not applicable)
 
   # How many tiles your design occupies? A single tile is about 340x160 uM.
   tiles: "1x1"          # Valid values: 1x1, 1x2, 2x2, 3x2, 4x2, 3x4 or 4x4
@@ -23,7 +23,7 @@ project:
 # This section is for the datasheet/website. Use descriptive names (e.g., RX, TX, MOSI, SCL, SEG_A, etc.).
 pinout:
     # Inputs
-    ui[0]: "ENABLE"
+    ui[0]: "RESET_MANUAL"
     ui[1]: "DIRECTION"
     ui[2]: ""
     ui[3]: ""
@@ -40,7 +40,7 @@ pinout:
     uo[4]: "SEG_E"
     uo[5]: "SEG_F"
     uo[6]: "SEG_G"
-    uo[7]: ""
+    uo[7]: "DP"
 
     # Bidirectional pins
     uio[0]: "DAC_D0"
