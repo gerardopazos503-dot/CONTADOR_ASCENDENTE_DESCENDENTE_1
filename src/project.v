@@ -48,17 +48,16 @@ module tt_um_CONTADOR_BASYS2 (
     end
 
     // Contador ascendente / descendente
-    always @(posedge clk or negedge rst_n) begin
+always @(posedge clk or negedge rst_n) begin
     if (!rst_n) begin
         cuenta <= 4'd0;
-    end else if (ena && enable) begin
+    end else if (ena && enable && tick_1hz) begin
         if (direccion)
             cuenta <= cuenta + 1'b1;
         else
             cuenta <= cuenta - 1'b1;
     end
 end
-
     // Decodificador hexadecimal de siete segmentos
     reg [6:0] segmentos;
 
