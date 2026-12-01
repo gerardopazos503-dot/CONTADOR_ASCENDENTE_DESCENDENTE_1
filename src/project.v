@@ -1,4 +1,3 @@
-
 `default_nettype none
 
 module tt_um_CONTADOR_BASYS2 (
@@ -14,53 +13,22 @@ module tt_um_CONTADOR_BASYS2 (
     input  wire rst_n
 );
 
-    wire reset_manual;
-    wire direccion;
-
-    assign reset_manual = ui_in[0];
-    assign direccion    = ui_in[1];
-
-    reg [25:0] div_cont;
-    reg tick_1hz;
+    wire reset_manual = ui_in[0];   // 1 = reinicia a 0
+    wire direccion    = ui_in[1];   // 1 = sube, 0 = baja
 
     reg [3:0] cuenta;
 
-    
-    always @(posedge clk or negedge rst_n) begin
-        if (!rst_n) begin
-            div_cont <= 26'd0;
-            tick_1hz <= 1'b0;
-        end else if (reset_manual) begin
-            div_cont <= 26'd0;
-            tick_1hz <= 1'b0;
-        end else if (ena) begin
-            if (div_cont == 26'd49999999) begin
-                div_cont <= 26'd0;
-                tick_1hz <= 1'b1;
-            end else begin
-                div_cont <= div_cont + 1'b1;
-                tick_1hz <= 1'b0;
-            end
-        end else begin
-            tick_1hz <= 1'b0;
-        end
+    // Contador ascendente/descendente: avanza en cada flanco del reloj externo
+    always @(posedge clk) begin
+        if (!rst_n || reset_manual)
+            cuenta <= 4'd0;
+        else if (direccion)
+            cuenta <= cuenta + 4'd1;
+        else
+            cuenta <= cuenta - 4'd1;
     end
 
-
-    always @(posedge clk or negedge rst_n) begin
-        if (!rst_n) begin
-            cuenta <= 4'd0;
-        end else if (reset_manual) begin
-            cuenta <= 4'd0;
-        end else if (ena && tick_1hz) begin
-            if (direccion)
-                cuenta <= cuenta + 1'b1;
-            else
-                cuenta <= cuenta - 1'b1;
-        end
-    end
-
-
+    // Decodificador hex a 7 segmentos (orden GFEDCBA, activo en 0, como en la Basys)
     reg [6:0] segmentos;
 
     always @(*) begin
@@ -85,21 +53,14 @@ module tt_um_CONTADOR_BASYS2 (
         endcase
     end
 
-    assign uo_out[6:0] = ~segmentos;
+    // TT: segmentos activos en 1, a = uo[0] ... g = uo[6], dp = uo[7]
+    assign uo_out = {1'b0, ~segmentos};
 
+    // 4 bits hacia el DAC en uio[3:0]
+    assign uio_out = {4'b0000, cuenta};
+    assign uio_oe  = 8'b0000_1111;
 
-    assign uo_out[7] = 1'b0;
-
-
-    assign uio_out[3:0] = cuenta;
-    assign uio_out[7:4] = 4'b0000;
-
-    // Habilitar solamente los cuatro pines del DAC
-    assign uio_oe = 8'b00001111;
-
-    // Entradas y bits reservados sin utilizar
-    wire unused;
-    assign unused = &{uio_in, ui_in[7:2]};
+    wire _unused = &{ena, uio_in, ui_in[7:2], 1'b0};
 
 endmodule
 
