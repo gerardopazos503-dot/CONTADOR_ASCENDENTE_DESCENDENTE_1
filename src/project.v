@@ -34,7 +34,7 @@ module tt_um_CONTADOR_BASYS2 (
             div_cont <= 26'd0;
             tick_1hz <= 1'b0;
         end else if (ena) begin
-            if (div_cont == 26'd9) begin
+            if (div_cont == 26'd49999999) begin
                 div_cont <= 26'd0;
                 tick_1hz <= 1'b1;
             end else begin
