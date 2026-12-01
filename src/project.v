@@ -14,29 +14,26 @@ module tt_um_CONTADOR_BASYS2 (
     input  wire rst_n
 );
 
-    // Entradas de control
-    wire enable;
+    wire reset_manual;
     wire direccion;
 
-    assign enable    = ui_in[0];
-    assign direccion = ui_in[1];
+    assign reset_manual = ui_in[0];
+    assign direccion    = ui_in[1];
 
-    // Divisor de frecuencia
     reg [25:0] div_cont;
     reg tick_1hz;
 
-    // Contador hexadecimal
     reg [3:0] cuenta;
 
-    // Divisor de frecuencia: 50 millones de ciclos
+    
     always @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
             div_cont <= 26'd0;
             tick_1hz <= 1'b0;
-        end else if (!ena || !enable) begin
+        end else if (reset_manual) begin
             div_cont <= 26'd0;
             tick_1hz <= 1'b0;
-        end else begin
+        end else if (ena) begin
             if (div_cont == 26'd49999999) begin
                 div_cont <= 26'd0;
                 tick_1hz <= 1'b1;
@@ -44,21 +41,26 @@ module tt_um_CONTADOR_BASYS2 (
                 div_cont <= div_cont + 1'b1;
                 tick_1hz <= 1'b0;
             end
+        end else begin
+            tick_1hz <= 1'b0;
         end
     end
 
-    // Contador ascendente / descendente
-always @(posedge clk or negedge rst_n) begin
-    if (!rst_n) begin
-        cuenta <= 4'd0;
-    end else if (ena && enable && tick_1hz) begin
-        if (direccion)
-            cuenta <= cuenta + 1'b1;
-        else
-            cuenta <= cuenta - 1'b1;
+
+    always @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin
+            cuenta <= 4'd0;
+        end else if (reset_manual) begin
+            cuenta <= 4'd0;
+        end else if (ena && tick_1hz) begin
+            if (direccion)
+                cuenta <= cuenta + 1'b1;
+            else
+                cuenta <= cuenta - 1'b1;
+        end
     end
-end
-    // Decodificador hexadecimal de siete segmentos
+
+
     reg [6:0] segmentos;
 
     always @(*) begin
@@ -83,20 +85,24 @@ end
         endcase
     end
 
-    // Salidas del display
-    assign uo_out[6:0] = segmentos;
-    assign uo_out[7]   = 1'b1;
+    assign uo_out[6:0] = ~segmentos;
 
-    // Salidas binarias para el DAC
+
+    assign uo_out[7] = 1'b0;
+
+
     assign uio_out[3:0] = cuenta;
     assign uio_out[7:4] = 4'b0000;
 
+    // Habilitar solamente los cuatro pines del DAC
     assign uio_oe = 8'b00001111;
 
+    // Entradas y bits reservados sin utilizar
     wire unused;
     assign unused = &{uio_in, ui_in[7:2]};
 
 endmodule
 
 `default_nettype wire
+
 
